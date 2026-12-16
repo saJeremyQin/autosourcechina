@@ -5,12 +5,14 @@ on:
   pull_request:
     branches:
       - master
-  # 2. Runs on Push to master EXCEPT when infra files changed   
+  # 2. Runs on Push to master EXCEPT when only infra files or docs changed
   push:
     branches:
       - master
     paths-ignore:
       - 'infra/**'
+      - 'docs/**'
+      - '**/*.md'
 
   # 3. Run automatically whenever the Terraform Infrastructure workflow completes on main
   workflow_run:
@@ -37,11 +39,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Test Build App Image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: app
@@ -57,13 +59,28 @@ jobs:
       has_infra: ${{ steps.diff.outputs.has_infra }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
-          fetch-depth: 2
+          fetch-depth: 0
+      # Compare master before and after this push, the same range the Terraform
+      # workflow's paths filter uses. Diffing a merge commit against each parent
+      # (-m) also lists everything master gained since the merged branch was
+      # created, so merging an old branch looked like an infra change and
+      # nothing deployed.
       - name: Check changed files
         id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          if git diff-tree --no-commit-id --name-only -r -m HEAD | grep -q '^infra/'; then
+          if [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -q '^0*$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            CHANGED=$(git diff --name-only "$BEFORE" HEAD)
+          else
+            # First push of the branch, or a force push whose old tip isn't fetched.
+            CHANGED=$(git diff --name-only HEAD^1 HEAD)
+          fi
+          echo "Changed files:"
+          echo "$CHANGED"
+          if echo "$CHANGED" | grep -q '^infra/'; then
             echo "has_infra=true" >> "$GITHUB_OUTPUT"
             echo "::notice::Commit modified infra/. Skipping immediate push deployment; workflow_run will deploy after Terraform apply."
           else
@@ -87,7 +104,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       
       # - name: Inspect GitHub OIDC Token Payload
       #   run: |
@@ -95,7 +112,7 @@ jobs:
       #     "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r '.value' | cut -d '.' -f 2 | base64 -d | jq .
 
       - name: Configure AWS credentials (OIDC)
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -105,10 +122,10 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Build and push app image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: app
@@ -120,7 +137,7 @@ jobs:
           cache-to: type=gha,scope=app,mode=max
 
       - name: Build and push nginx image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: nginx
