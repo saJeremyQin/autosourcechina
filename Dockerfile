@@ -10,7 +10,7 @@ ENV COMPOSER_PROCESS_TIMEOUT=1200 \
     COMPOSER_MAX_PARALLEL_HTTP=2
 RUN composer install --no-dev --no-interaction --no-progress --ignore-platform-reqs
 
-FROM wordpress:7.1.4-php8.2-fpm AS app
+FROM wordpress:7.1.5-php8.2-fpm AS app
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
