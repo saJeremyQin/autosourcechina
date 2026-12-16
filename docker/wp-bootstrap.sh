@@ -51,6 +51,17 @@ for p in ${WP_ACTIVATE_PLUGINS:-woocommerce amazon-s3-and-cloudfront blocksy-com
 done
 [ -n "$WP_ACTIVATE_THEME" ] && $WP theme activate "$WP_ACTIVATE_THEME"
 
+# Run the database migrations a new image brings, before the task takes traffic.
+# Otherwise they wait for an admin visit or a background job, and visitors hit
+# new code against the old schema in the meantime.
+$WP core update-db || log "failed to update the WordPress database"
+if $WP plugin is-active woocommerce; then
+  $WP wc update || log "failed to update the WooCommerce database"
+fi
+if $WP plugin is-active elementor; then
+  $WP elementor update db || log "failed to update the Elementor database"
+fi
+
 # Per-page Elementor CSS is embedded in the page, so it never depends on files in
 # uploads/.
 if $WP plugin is-active elementor; then
