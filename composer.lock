@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d38e625a8af462308f63621d79766f2d",
+    "content-hash": "a063c772322b772001bb86d96767ab82",
     "packages": [
         {
             "name": "composer/installers",
@@ -204,15 +204,15 @@
         },
         {
             "name": "wpackagist-plugin/elementor",
-            "version": "4.3.5",
+            "version": "4.4.3",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/elementor/",
-                "reference": "tags/4.3.5"
+                "reference": "tags/4.4.3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/elementor.4.3.5.zip"
+                "url": "https://downloads.wordpress.org/plugin/elementor.4.4.3.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
@@ -258,15 +258,15 @@
         },
         {
             "name": "wpackagist-plugin/woocommerce",
-            "version": "11.2.1",
+            "version": "11.3.2",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/woocommerce/",
-                "reference": "tags/11.2.1"
+                "reference": "tags/11.3.2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/woocommerce.11.2.1.zip"
+                "url": "https://downloads.wordpress.org/plugin/woocommerce.11.3.2.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"

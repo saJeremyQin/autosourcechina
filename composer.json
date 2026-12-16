@@ -12,11 +12,11 @@
   ],
   "require": {
     "composer/installers": "^2.3",
-    "wpackagist-plugin/woocommerce": "11.2.1",
+    "wpackagist-plugin/woocommerce": "11.3.2",
     "wpackagist-plugin/amazon-s3-and-cloudfront": "3.4.5",
     "wpackagist-plugin/blocksy-companion": "2.1.65",
     "wpackagist-theme/blocksy": "2.1.65",
-    "wpackagist-plugin/elementor": "4.3.5",
+    "wpackagist-plugin/elementor": "4.4.3",
     "wpackagist-plugin/wpforms-lite": "2.0.5.3",
     "wpackagist-plugin/ht-slider-for-elementor": "1.7.11",
     "wpackagist-plugin/seo-by-rank-math": "1.0.285",
