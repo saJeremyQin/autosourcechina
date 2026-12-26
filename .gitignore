@@ -17,6 +17,7 @@ wp-content/cache/
 /wp-content/themes/*
 # Keep our custom plugins and themes committed
 !/wp-content/plugins/asc-quick-publish
+!/wp-content/plugins/asc-lexus-dynamic-catalog
 
 # Terraform
 .terraform/
